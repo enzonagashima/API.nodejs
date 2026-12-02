@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Node.js](https://img.shields.io/badge/Node.js-20.x+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20.19+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5.x-000000?style=for-the-badge&logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 ![Mongoose](https://img.shields.io/badge/Mongoose-9.x-880000?style=for-the-badge&logo=mongoose&logoColor=white)
@@ -22,6 +22,9 @@ API RESTful para cadastro, consulta, atualização e remoção de pedidos, desen
   - Normalização dos itens (`idItem` $\rightarrow$ `productId`, `quantidadeItem` $\rightarrow$ `quantity`, `valorItem` $\rightarrow$ `price`)
 - **Arquitetura MVC Modular**: Separação clara entre Rotas, Controladores, Modelos e Configurações de Banco.
 - **CORS Habilitado**: Pronto para integração com frontends e clientes externos.
+- **Validação de entrada**: payload inválido retorna `400` com a mensagem do campo; `orderId` duplicado retorna `409`.
+- **Testes automatizados** do mapeamento com `node:test`.
+- **Docker Compose** sobe a API e o MongoDB com um comando.
 
 ---
 
@@ -36,6 +39,12 @@ API RESTful para cadastro, consulta, atualização e remoção de pedidos, desen
 │   └── Order.js             # Esquema (Schema) Mongoose do Pedido e Itens
 ├── routes/
 │   └── orderRoutes.js       # Definição dos endpoints REST
+├── utils/
+│   └── orderMapper.js       # De-para e validação do payload de entrada
+├── tests/
+│   └── orderMapper.test.js  # Testes do mapeamento
+├── Dockerfile
+├── docker-compose.yml
 ├── package.json
 └── server.js                # Inicialização do servidor Express
 ```
@@ -46,7 +55,7 @@ API RESTful para cadastro, consulta, atualização e remoção de pedidos, desen
 
 ### Pré-requisitos
 
-- [Node.js](https://nodejs.org/) (versão 18 ou superior)
+- [Node.js](https://nodejs.org/) 20.19 ou superior
 - Instância do [MongoDB](https://www.mongodb.com/) rodando localmente na porta `27017` ou via Docker.
 
 > **Dica**: Suba o MongoDB rapidamente via Docker com o comando:
@@ -78,12 +87,32 @@ npm start
 
 O servidor estará rodando em: `http://localhost:3000`
 
+### Com Docker Compose (API + MongoDB)
+
+```bash
+docker compose up --build
+```
+
+### Variáveis de ambiente
+
+| Variável    | Padrão                               |
+| :---------- | :----------------------------------- |
+| `MONGO_URI` | `mongodb://localhost:27017/ordersdb` |
+| `PORT`      | `3000`                               |
+
+### Testes
+
+```bash
+npm test
+```
+
 ---
 
 ## 📡 Endpoints da API
 
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
+| `GET` | `/health` | Verifica se a API está no ar |
 | `POST` | `/order` | Cria um novo pedido aplicando o de-para (mapping) |
 | `GET` | `/order/list` | Lista todos os pedidos cadastrados |
 | `GET` | `/order/:id` | Retorna os detalhes de um pedido específico por `orderId` |
@@ -133,7 +162,17 @@ O servidor estará rodando em: `http://localhost:3000`
 
 ---
 
-### 2. Buscar Pedido por ID (`GET /order/:id`)
+### 2. Erros de validação
+
+Um payload sem `numeroPedido` retorna `400 Bad Request`:
+
+```json
+{ "error": "numeroPedido é obrigatório" }
+```
+
+---
+
+### 3. Buscar Pedido por ID (`GET /order/:id`)
 
 **Exemplo de URL:** `GET http://localhost:3000/order/v1008947`
 
@@ -156,7 +195,7 @@ O servidor estará rodando em: `http://localhost:3000`
 
 ---
 
-### 3. Deletar Pedido (`DELETE /order/:id`)
+### 4. Deletar Pedido (`DELETE /order/:id`)
 
 **Exemplo de URL:** `DELETE http://localhost:3000/order/v1008947`
 
@@ -174,7 +213,6 @@ O servidor estará rodando em: `http://localhost:3000`
 - **[Express 5](https://expressjs.com/)**: Framework web minimalista e rápido para Node.js.
 - **[Mongoose 9](https://mongoosejs.com/)**: ODM (Object Data Modeling) para modelagem de dados do MongoDB.
 - **[CORS](https://www.npmjs.com/package/cors)**: Middleware para habilitar requisições Cross-Origin.
-- **[Body-Parser](https://www.npmjs.com/package/body-parser)**: Parser de corpo de requisições JSON.
 - **[Nodemon](https://nodemon.io/)**: Ferramenta de recarregamento automático durante o desenvolvimento.
 
 ---
@@ -182,3 +220,7 @@ O servidor estará rodando em: `http://localhost:3000`
 ## 📄 Licença
 
 Distribuído sob a licença ISC. Consulte `package.json` para mais detalhes.
+
+---
+
+Feito por [Enzo Hideki](https://github.com/enzonagashima).
